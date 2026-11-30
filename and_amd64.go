@@ -15,11 +15,10 @@ func and(dst, a, b []byte) {
 			l += n << 8
 		}
 	} else if hasAVX() {
-		l = uint64(len(a)) >> 7
-		if l != 0 {
-			andAVX(&dst[0], &a[0], &b[0], l)
+		if n := uint64(len(a)-int(l)) >> 7; n != 0 {
+			andAVX(&dst[l], &a[l], &b[l], n)
+			l += n << 7
 		}
-		l <<= 7
 	}
 	andGeneric(dst[l:], a[l:], b[l:])
 }
@@ -37,11 +36,10 @@ func or(dst, a, b []byte) {
 			l += n << 8
 		}
 	} else if hasAVX() {
-		l = uint64(len(a)) >> 7
-		if l != 0 {
-			orAVX(&dst[0], &a[0], &b[0], l)
+		if n := uint64(len(a)-int(l)) >> 7; n != 0 {
+			orAVX(&dst[l], &a[l], &b[l], n)
+			l += n << 7
 		}
-		l <<= 7
 	}
 	orGeneric(dst[l:], a[l:], b[l:])
 }
@@ -59,11 +57,10 @@ func xor(dst, a, b []byte) {
 			l += n << 8
 		}
 	} else if hasAVX() {
-		l = uint64(len(a)) >> 7
-		if l != 0 {
-			xorAVX(&dst[0], &a[0], &b[0], l)
+		if n := uint64(len(a)-int(l)) >> 7; n != 0 {
+			xorAVX(&dst[l], &a[l], &b[l], n)
+			l += n << 7
 		}
-		l <<= 7
 	}
 	xorGeneric(dst[l:], a[l:], b[l:])
 }
@@ -81,11 +78,10 @@ func andNot(dst, a, b []byte) {
 			l += n << 8
 		}
 	} else if hasAVX() {
-		l = uint64(len(a)) >> 7
-		if l != 0 {
-			andNotAVX(&dst[0], &a[0], &b[0], l)
+		if n := uint64(len(a)-int(l)) >> 7; n != 0 {
+			andNotAVX(&dst[l], &a[l], &b[l], n)
+			l += n << 7
 		}
-		l <<= 7
 	}
 	andNotGeneric(dst[l:], a[l:], b[l:])
 }
@@ -103,11 +99,10 @@ func not(dst, a []byte) {
 			l += n << 8
 		}
 	} else if hasAVX() {
-		l = uint64(len(a)) >> 7
-		if l != 0 {
-			notAVX(&dst[0], &a[0], l)
+		if n := uint64(len(a)-int(l)) >> 7; n != 0 {
+			notAVX(&dst[l], &a[l], n)
+			l += n << 7
 		}
-		l <<= 7
 	}
 	notGeneric(dst[l:], a[l:])
 }
@@ -161,11 +156,10 @@ func memset(dst []byte, b byte) {
 			l += n << 5
 		}
 	} else if hasAVX() {
-		l = uint64(len(dst)) >> 4
-		if l != 0 {
-			memsetAVX(&dst[0], l, b)
+		if n := uint64(len(dst)-int(l)) >> 4; n != 0 {
+			memsetAVX(&dst[l], n, b)
+			l += n << 4
 		}
-		l <<= 4
 	}
 	memsetGeneric(dst[l:], b)
 }
